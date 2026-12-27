@@ -1,0 +1,82 @@
+==================
+Imports and Structs
+==================
+
+import std.io;
+import std.sync as sync;
+
+@[inline]
+pub struct Point![T] {
+    pub x: T;
+    pub y: T;
+
+    pub fun norm(self: *Self) -> i64 {
+        return 0;
+    }
+
+    op borrow(self: *Self) -> *T {
+        return self.x.&;
+    }
+}
+
+---
+
+(source_file
+  (import_declaration
+    path: (module_path
+      (identifier)
+      (identifier)))
+  (import_declaration
+    path: (module_path
+      (identifier)
+      (identifier))
+    alias: (identifier))
+  (directive
+    name: (identifier))
+  (struct_declaration
+    name: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    (struct_member
+      (field_declaration
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))
+    (struct_member
+      (field_declaration
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))
+    (struct_member
+      (method_member
+        (method_declaration
+          name: (method_name
+            (identifier))
+          (method_parameters
+            (receiver))
+          return_type: (type_reference
+            (qualified_type
+              (identifier)))
+          body: (block
+            (return_statement
+              (integer_literal))))))
+    (struct_member
+      (method_member
+        operator: (operator_symbol)
+        (method_parameters
+          (receiver))
+        return_type: (type_reference
+          (pointer_type
+            (type_reference
+              (qualified_type
+                (identifier)))))
+        body: (block
+          (return_statement
+            (postfix_expression
+              (borrow_expression
+                (postfix_expression
+                  (field_expression
+                    field: (identifier)))))))))))

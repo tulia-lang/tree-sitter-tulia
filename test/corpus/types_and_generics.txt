@@ -1,0 +1,80 @@
+==================
+Enums, Interfaces, Fits, and Generics
+==================
+
+pub enum Option![T] {
+    Some(T),
+    None,
+}
+
+pub interface Show {
+    fun show(self: *Self) -> str;
+}
+
+fits Show for Point![i64] {
+    fun show(self: *Self) -> str {
+        return "point";
+    }
+}
+
+type Pair![A, B] = (A, B);
+
+---
+
+(source_file
+  (enum_declaration
+    name: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    (enum_variant
+      name: (identifier)
+      (type_reference
+        (qualified_type
+          (identifier))))
+    (enum_variant
+      name: (identifier)))
+  (interface_declaration
+    name: (identifier)
+    (interface_method
+      name: (method_name
+        (identifier))
+      (interface_parameters
+        (receiver))
+      return_type: (type_reference
+        (qualified_type
+          (identifier)))))
+  (fits_declaration
+    interface: (type_reference
+      (qualified_type
+        (identifier)))
+    type: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    (method_declaration
+      name: (method_name
+        (identifier))
+      (method_parameters
+        (receiver))
+      return_type: (type_reference
+        (qualified_type
+          (identifier)))
+      body: (block
+        (return_statement
+          (string_literal)))))
+  (type_alias
+    name: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier))
+      (generic_parameter
+        name: (identifier)))
+    type: (type_reference
+      (tuple_type
+        (type_reference
+          (qualified_type
+            (identifier)))
+        (type_reference
+          (qualified_type
+            (identifier)))))))

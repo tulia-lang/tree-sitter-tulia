@@ -1,0 +1,69 @@
+==================
+Literals and Postfix Operators
+==================
+
+fun demo() {
+    const a = 0z1A9z;
+    const b = 1_000.25e-2;
+    const c = t.0.1;
+    const d = val.&mut;
+    const e = p.*;
+    const f = Point.{ x: 1, y: 2 };
+    const g = foo@(region: r)(1, ...items)?;
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (var_declaration
+        name: (identifier)
+        value: (integer_literal))
+      (var_declaration
+        name: (identifier)
+        value: (float_literal))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (field_expression
+            value: (identifier)
+            field: (float_literal))))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (borrow_expression
+            (identifier))))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (deref_expression
+            (identifier))))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (struct_literal_expression
+            type: (identifier)
+            (struct_literal_suffix
+              (field_initializer
+                name: (identifier)
+                value: (integer_literal))
+              (field_initializer
+                name: (identifier)
+                value: (integer_literal))))))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (try_expression
+            (postfix_expression
+              (call_expression
+                function: (identifier)
+                (call_options
+                  (call_option
+                    value: (identifier)))
+                (argument_list
+                  (argument
+                    (integer_literal))
+                  (argument
+                    (identifier)))))))))))

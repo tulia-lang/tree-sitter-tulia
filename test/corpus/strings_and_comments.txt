@@ -1,0 +1,55 @@
+==================
+Nested Comments, Raw Strings, and Format Strings
+==================
+
+/// Line doc comment
+/* outer /* inner */ outer */
+/** block doc /* nested */ end */
+fun strings() {
+    const r0 = r"plain";
+    const r2 = r##"has "# inside"##;
+    const b = b"\x7FELF\0";
+    const f = f"a {{ok}} {x:04x} {f"inner {y}"}";
+}
+
+---
+
+(source_file
+  (doc_line_comment)
+  (block_comment)
+  (doc_block_comment)
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (var_declaration
+        name: (identifier)
+        value: (raw_string_literal))
+      (var_declaration
+        name: (identifier)
+        value: (raw_string_literal))
+      (var_declaration
+        name: (identifier)
+        value: (byte_string_literal))
+      (var_declaration
+        name: (identifier)
+        value: (format_string
+          (fstring_start)
+          (fstring_text)
+          (format_interpolation
+            (fstring_expr_start)
+            (identifier)
+            (fstring_format_spec)
+            (fstring_expr_end))
+          (fstring_text)
+          (format_interpolation
+            (fstring_expr_start)
+            (format_string
+              (fstring_start)
+              (fstring_text)
+              (format_interpolation
+                (fstring_expr_start)
+                (identifier)
+                (fstring_expr_end))
+              (fstring_end))
+            (fstring_expr_end))
+          (fstring_end))))))

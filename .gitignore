@@ -1,0 +1,8 @@
+node_modules/
+build/
+target/
+.DS_Store
+*.so
+*.dylib
+*.dll
+*.wasm

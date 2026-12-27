@@ -1,0 +1,37 @@
+{
+  "name": "tree-sitter-tulia",
+  "version": "0.1.0",
+  "description": "Tree-sitter grammar for the Tulia programming language",
+  "keywords": [
+    "incremental",
+    "parsing",
+    "tree-sitter",
+    "tulia"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tulia-lang/tree-sitter-tulia"
+  },
+  "license": "MIT",
+  "main": "bindings/node",
+  "files": [
+    "grammar.js",
+    "queries",
+    "src"
+  ],
+  "scripts": {
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test",
+    "sync-check": "node test/sync-check.mjs"
+  },
+  "tree-sitter": [
+    {
+      "scope": "source.tulia",
+      "file-types": [
+        "tul"
+      ],
+      "highlights": "queries/highlights.scm",
+      "locals": "queries/locals.scm"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+==================
+Control Flow, Regions, Select, and Coroutines
+==================
+
+fun run(ch: *Chan![i64]) {
+    region r(cap: 1024) {
+        const t = cor work();
+        const v = wait t;
+        for i <- (0..10).by(2) {
+            ch <- i;
+        } then {
+            return;
+        } finally {
+            yield;
+        }
+        select {
+            const msg <- ch {
+                match msg {
+                    0 => { break; }
+                    _ => { continue; }
+                }
+            }
+            after 100 {
+                return;
+            }
+        }
+    }
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (parameter_list
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (pointer_type
+            (type_reference
+              (qualified_type
+                (identifier)
+                (generic_arguments
+                  (generic_argument
+                    (type_reference
+                      (qualified_type
+                        (identifier)))))))))))
+    body: (block
+      (region_block
+        name: (identifier)
+        option_value: (integer_literal)
+        body: (block
+          (var_declaration
+            name: (identifier)
+            value: (unary_expression
+              (postfix_expression
+                (call_expression
+                  function: (identifier)))))
+          (var_declaration
+            name: (identifier)
+            value: (unary_expression
+              (identifier)))
+          (for_statement
+            (for_clause
+              binding: (identifier)
+              (integer_literal)
+              (integer_literal)
+              (integer_literal))
+            body: (block
+              (channel_send_statement
+                channel: (identifier)
+                value: (identifier)))
+            then: (block
+              (return_statement))
+            finally: (block
+              (yield_statement)))
+          (select_expression
+            (select_arm
+              (identifier)
+              (identifier)
+              (block
+                (match_expression
+                  value: (identifier)
+                  (match_arm
+                    pattern: (pattern
+                      (integer_literal))
+                    body: (block
+                      (break_statement)))
+                  (match_arm
+                    pattern: (pattern)
+                    body: (block
+                      (continue_statement))))))
+            (select_arm
+              (integer_literal)
+              (block
+                (return_statement)))))))))
