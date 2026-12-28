@@ -1,0 +1,407 @@
+==================
+Variables
+==================
+
+fun f() {
+    var a: i64;
+    var b: i64 = 1;
+    const c = b;
+    const (d, e,) = pair;
+}
+const LIMIT: usize = 10;
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (var_declaration
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier))))
+      (var_declaration
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))
+        value: (integer_literal))
+      (var_declaration
+        name: (identifier)
+        value: (identifier))
+      (var_declaration
+        (identifier)
+        (identifier)
+        value: (identifier))))
+  (const_declaration
+    name: (identifier)
+    type: (type_reference
+      (qualified_type
+        (identifier)))
+    value: (integer_literal)))
+
+====================
+Assignment operators
+====================
+
+fun f() {
+    a = 1; a += 1; a -= 1; a *= 1; a /= 1; a %= 1; a **= 2;
+    a &= 1; a |= 1; a ^= 1; a <<= 1; a >>= 1;
+    v[0].x = 1;
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (assign_statement
+        left: (postfix_expression
+          (field_expression
+            value: (postfix_expression
+              (index_expression
+                (identifier)
+                (integer_literal)))
+            field: (identifier)))
+        operator: (assign_operator)
+        right: (integer_literal)))))
+
+====================
+Every form of a loop
+====================
+
+fun f() {
+    for {}
+    for running {}
+    for i <- 0..n {}
+    for i <- (0..n).by(2) {}
+    for x <- list {}
+    for k, v <- map {}
+    for var i = 0; i < n; i += 1 {}
+    for i = 0; ; {}
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (for_statement
+        body: (block))
+      (for_statement
+        (for_clause
+          (identifier))
+        body: (block))
+      (for_statement
+        (for_clause
+          binding: (identifier)
+          (integer_literal)
+          (identifier))
+        body: (block))
+      (for_statement
+        (for_clause
+          binding: (identifier)
+          (integer_literal)
+          (identifier)
+          (integer_literal))
+        body: (block))
+      (for_statement
+        (for_clause
+          binding: (identifier)
+          (identifier))
+        body: (block))
+      (for_statement
+        (for_clause
+          key: (identifier)
+          value: (identifier)
+          (identifier))
+        body: (block))
+      (for_statement
+        (for_clause
+          (var_declaration
+            name: (identifier)
+            value: (integer_literal))
+          (binary_expression
+            (identifier)
+            (identifier))
+          (loop_step
+            (identifier)
+            (assign_operator)
+            (integer_literal)))
+        body: (block))
+      (for_statement
+        (for_clause
+          (loop_step
+            (identifier)
+            (assign_operator)
+            (integer_literal)))
+        body: (block)))))
+
+==========================
+Loop with then and finally
+==========================
+
+fun f() {
+    for x <- list { break; } then { a(); } finally { b(); }
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (for_statement
+        (for_clause
+          binding: (identifier)
+          (identifier))
+        body: (block
+          (break_statement))
+        then: (block
+          (expression_statement
+            (postfix_expression
+              (call_expression
+                function: (identifier)))))
+        finally: (block
+          (expression_statement
+            (postfix_expression
+              (call_expression
+                function: (identifier)))))))))
+
+==================
+Labels
+==================
+
+fun f() {
+    :outer for { break :outer; continue :outer; }
+    const a = :block { yield :block 1; };
+    :pick if on { yield :pick 1; } else { yield 2; }
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (labeled_statement
+        (label_prefix
+          name: (identifier))
+        (for_statement
+          body: (block
+            (break_statement
+              (label_prefix
+                name: (identifier)))
+            (continue_statement
+              (label_prefix
+                name: (identifier))))))
+      (var_declaration
+        name: (identifier)
+        value: (labeled_expression
+          (label_prefix
+            name: (identifier))
+          (block
+            (yield_statement
+              (label_prefix
+                name: (identifier))
+              (integer_literal)))))
+      (labeled_statement
+        (label_prefix
+          name: (identifier))
+        (if_expression
+          condition: (if_branch_condition
+            (identifier))
+          consequence: (block
+            (yield_statement
+              (label_prefix
+                name: (identifier))
+              (integer_literal)))
+          alternative: (block
+            (yield_statement
+              (integer_literal))))))))
+
+==================
+Regions
+==================
+
+fun f() {
+    region {}
+    region r {}
+    region r(cap: 64) {}
+    region r(from: pool.&mut) {}
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (region_block
+        body: (block))
+      (region_block
+        name: (identifier)
+        body: (block))
+      (region_block
+        name: (identifier)
+        option_value: (integer_literal)
+        body: (block))
+      (region_block
+        name: (identifier)
+        option_value: (postfix_expression
+          (borrow_expression
+            (identifier)))
+        body: (block)))))
+
+==================
+Tasks and channels
+==================
+
+fun f() {
+    const t = cor work(1);
+    const a = wait t;
+    const b = t.wait();
+    const c = <-ch;
+    ch <- a + 1;
+    yield;
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (var_declaration
+        name: (identifier)
+        value: (unary_expression
+          (postfix_expression
+            (call_expression
+              function: (identifier)
+              (argument_list
+                (argument
+                  (integer_literal)))))))
+      (var_declaration
+        name: (identifier)
+        value: (unary_expression
+          (identifier)))
+      (var_declaration
+        name: (identifier)
+        value: (postfix_expression
+          (call_expression
+            function: (postfix_expression
+              (field_expression
+                value: (identifier))))))
+      (var_declaration
+        name: (identifier)
+        value: (unary_expression
+          (identifier)))
+      (channel_send_statement
+        channel: (identifier)
+        value: (binary_expression
+          (identifier)
+          (integer_literal)))
+      (yield_statement))))
+
+===================
+Every arm of select
+===================
+
+fun f() {
+    select {
+        const v <- a { use(v); }
+        const v, ok <- b {},
+        c <- 1 {}
+        after 5.seconds() {}
+        _ {}
+    }
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (select_expression
+        (select_arm
+          (identifier)
+          (identifier)
+          (block
+            (expression_statement
+              (postfix_expression
+                (call_expression
+                  function: (identifier)
+                  (argument_list
+                    (argument
+                      (identifier))))))))
+        (select_arm
+          (identifier)
+          (identifier)
+          (identifier)
+          (block))
+        (select_arm
+          (identifier)
+          (integer_literal)
+          (block))
+        (select_arm
+          (postfix_expression
+            (call_expression
+              function: (postfix_expression
+                (field_expression
+                  value: (integer_literal)
+                  field: (identifier)))))
+          (block))
+        (select_arm
+          (block))))))
