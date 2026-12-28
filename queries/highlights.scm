@@ -1,3 +1,23 @@
+; Where several rules fit, the last one wins. So this file goes from the general to the
+; specific, and a new rule belongs below those that it is an exception to.
+
+; Names of which nothing more is known, then those that their spelling tells apart
+(identifier) @variable
+
+(field_expression
+  field: (identifier) @variable.member)
+
+(call_expression
+  function: (postfix_expression
+    (field_expression
+      field: (identifier) @function.method.call)))
+
+((identifier) @type
+  (#match? @type "^[A-Z][A-Za-z0-9_]*$"))
+
+((identifier) @constant
+  (#match? @constant "^[A-Z][A-Z0-9_]+$"))
+
 ; Comments
 (line_comment) @comment
 (block_comment) @comment
@@ -13,25 +33,21 @@
   "@" @punctuation.special)
 
 (call_option
-  name: "region" @keyword)
-(call_option
   name: (identifier) @variable.parameter)
 
 ; Declarations & Names
-(import_declaration
-  path: (module_path) @module)
+(module_path
+  (identifier) @module)
 (import_declaration
   alias: (identifier) @module)
 
 (function_declaration
   name: (identifier) @function)
 (function_declaration
-  name: (method_name) @function.method)
-(function_declaration
   receiver_type: (identifier) @type)
 
-(method_declaration
-  name: (method_name) @function.method)
+(method_name
+  (identifier) @function.method)
 
 (intrinsic_function_declaration
   name: (identifier) @function.builtin)
@@ -43,12 +59,10 @@
 (local_function_declaration
   name: (identifier) @function)
 
-(interface_method
-  name: (method_name) @function.method)
-
 (top_operator_declaration
-  type: (identifier) @type
-  operator: (operator_symbol) @function.method)
+  type: (identifier) @type)
+
+(operator_symbol) @function.method
 
 (struct_declaration
   name: (identifier) @type)
@@ -92,7 +106,7 @@
 (label_prefix
   name: (identifier) @label)
 
-; Calls & Field Access
+; Calls
 (call_expression
   function: (identifier) @function.call)
 
@@ -100,18 +114,13 @@
   function: (generic_identifier
     (identifier) @function.call))
 
-(call_expression
-  function: (postfix_expression
-    (field_expression
-      field: (identifier) @function.method.call)))
-
-(field_expression
-  field: (identifier) @variable.member)
-
 (field_expression
   field: "wait" @keyword.coroutine)
 
 ; Types & Built-ins
+(struct_literal_expression
+  type: (identifier) @type)
+
 (qualified_type
   (identifier) @type)
 
@@ -122,11 +131,12 @@
   (#match? @constant.builtin "^(Some|None|Ok|Err)$"))
 
 ((call_expression
-  function: (identifier) @function.builtin)
+  function: [
+    (identifier) @function.builtin
+    (generic_identifier
+      (identifier) @function.builtin)
+  ])
   (#match? @function.builtin "^(assert|check|panic|print|println|eprint|eprintln|dbg|size_of|align_of|type_name|forget|active_region|ptr_read|ptr_write|ptr_offset|drop_in_place|relocate_in_place|slice_from_raw)$"))
-
-((identifier) @type
-  (#match? @type "^[A-Z][A-Za-z0-9_]*$"))
 
 ; Literals
 (integer_literal) @number
@@ -197,6 +207,13 @@
   "or"
   "not"
 ] @keyword.operator
+
+; In `f@(region: r)()` it names an option and begins no region
+(call_option
+  name: "region" @keyword)
+
+; `wait` is a keyword, but may also be the name of a method
+(method_name "wait" @function.method)
 
 (select_expression "select" @keyword.control)
 (select_arm "after" @keyword.control)

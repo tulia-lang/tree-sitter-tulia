@@ -1,0 +1,82 @@
+import std.io as console;
+// <- keyword
+//     ^ module
+//            ^ keyword
+//               ^ module
+
+/// Adds one.
+// <- comment.documentation
+
+//// Not documentation
+// <- comment
+
+@[inline]
+// <- punctuation.special
+//  ^ attribute
+pub fun add(value: i64, step: i64 = 1, ...more: Shape) -> i64 {
+// <- keyword.modifier
+//  ^ keyword
+//      ^ function
+//          ^ variable.parameter
+//                 ^ type.builtin
+//                      ^ variable.parameter
+//                                  ^ number
+//                                        ^ variable.parameter
+//                                              ^ type
+//                                                     ^ operator
+    return value + step;
+    // <- keyword.control
+    //           ^ operator
+}
+
+pub struct Point![T] {
+//         ^ type
+//              ^ punctuation.bracket
+//                ^ type
+    x: T;
+    // <- variable.member
+    fun wait(self: *mut Self) {}
+    //  ^ function.method
+    //       ^ variable.builtin
+    //              ^ keyword.modifier
+    //                  ^ type.builtin
+    op deref(self: *Self) -> *T { return self.x.&; }
+    // <- keyword
+    // ^ function.method
+    //                                        ^ variable.member
+}
+
+enum Light { Red, Mixed(i64) }
+//   ^ type
+//           ^ constant
+
+interface Shape { fun area(self: *Self) -> f64; }
+//        ^ type
+//                    ^ function.method
+
+fits Shape for Point![i64] {}
+// <- keyword
+//   ^ type
+//         ^ keyword.control
+//             ^ type
+
+type Small = i8;
+//   ^ type
+//           ^ type.builtin
+
+const LIMIT: usize = 10;
+// <- keyword
+//    ^ constant
+
+op Point.+(self: *Self, other: *Point) -> Point {}
+// <- keyword
+// ^ type
+//       ^ operator
+
+op Point.hash(self: *Self) -> u64 {}
+//       ^ function.method
+
+extern "C" fun close(fd: i32);
+// <- keyword
+//     ^ string
+//             ^ function
