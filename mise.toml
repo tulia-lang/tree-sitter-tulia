@@ -2,7 +2,7 @@
 # `mise install` fetches the first, and `mise run ci` runs all of the second.
 
 [tools]
-"github:tree-sitter/tree-sitter" = "0.27.3" # generates src/, so another version changes it
+tree-sitter = "0.27.3" # generates src/, so another version changes it
 node = "26"
 actionlint = "1.7.12"
 shellcheck = "0.12.0"
