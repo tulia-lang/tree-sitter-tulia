@@ -1,0 +1,11 @@
+# Asks once a week for newer versions of the actions, in one pull request. Dependabot does not
+# know mise.toml, so its tools are raised by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

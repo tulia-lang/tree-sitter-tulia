@@ -13,17 +13,11 @@
     "url": "https://github.com/tulia-lang/tree-sitter-tulia"
   },
   "license": "MIT",
-  "main": "bindings/node",
   "files": [
     "grammar.js",
     "queries",
     "src"
   ],
-  "scripts": {
-    "generate": "tree-sitter generate",
-    "test": "tree-sitter test",
-    "sync-check": "node test/sync-check.mjs"
-  },
   "tree-sitter": [
     {
       "scope": "source.tulia",
