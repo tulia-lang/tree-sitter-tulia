@@ -6,3 +6,4 @@ target/
 *.dylib
 *.dll
 *.wasm
+.tulia/

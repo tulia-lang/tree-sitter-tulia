@@ -1,59 +1,31 @@
 #!/usr/bin/env node
+// The grammar and docs/TuliaLexer.g4 of Tulia have the same words and operators.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { lexerTexts, tuliaFolder } from "./lib/tulia.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(__dirname, "..");
+const lexer = readFileSync(join(tuliaFolder(), "docs", "TuliaLexer.g4"), "utf8");
+const grammar = JSON.parse(readFileSync(join(import.meta.dirname, "..", "src", "grammar.json"), "utf8"));
 
-const argIdx = process.argv.indexOf("--tulia-dir");
-const tuliaRepo =
-  argIdx !== -1 ? process.argv[argIdx + 1] : process.env.TULIA_REPO;
-
-if (!tuliaRepo) {
-  console.log("SKIP: set TULIA_REPO=<path> or pass --tulia-dir <path> to verify sync with TuliaLexer.g4");
-  process.exit(0);
+/** Every fixed text in the rules, such as `fun` or `<-`. */
+function fixedTexts(rule, into) {
+  if (Array.isArray(rule)) rule.forEach((part) => fixedTexts(part, into));
+  else if (rule && typeof rule === "object" && rule.type === "STRING") into.add(rule.value);
+  // Inside of a token are the parts of a literal, such as the `b"` of a byte string
+  else if (rule && typeof rule === "object" && !/^(IMMEDIATE_)?TOKEN$/.test(rule.type)) {
+    Object.values(rule).forEach((part) => fixedTexts(part, into));
+  }
+  return into;
 }
 
-const lexerPath = join(tuliaRepo, "docs", "TuliaLexer.g4");
-assert.ok(existsSync(lexerPath), `TuliaLexer.g4 not found at ${lexerPath}`);
+const words = lexerTexts(lexer, "KW_", "CTX_");
+const symbols = lexerTexts(lexer, "OP_", "ASSIGN", "SYM_", "[LR](?:PAREN|BRACKET|BRACE)", "COLON");
+const ours = [...fixedTexts(grammar.rules, new Set())];
+const theirs = [...words, ...symbols];
 
-const lexerText = readFileSync(lexerPath, "utf8");
-const grammarText = readFileSync(resolve(repoRoot, "grammar.js"), "utf8");
-
-const extractLiterals = (prefix) => {
-  const re = new RegExp(`^${prefix}[A-Z0-9_]+\\s*:\\s*'([^']+)'\\s*;`, "gm");
-  const out = [];
-  let m;
-  while ((m = re.exec(lexerText)) !== null) {
-    out.push(m[1]);
-  }
-  return out;
-};
-
-const lexerKeywords = extractLiterals("KW_");
-const lexerContextual = extractLiterals("CTX_");
-const lexerOps = [
-  ...extractLiterals("OP_"),
-  ...extractLiterals("ASSIGN"),
-  ...extractLiterals("SYM_ARROW"),
-  ...extractLiterals("SYM_FAT_ARROW"),
-  ...extractLiterals("SYM_GENERIC_L"),
-  ...extractLiterals("SYM_DOT_LBRACE")
-];
-
-const hasLiteral = (lit) =>
-  grammarText.includes(`'${lit}'`) || grammarText.includes(`"${lit}"`);
-
-const missingKw = lexerKeywords.filter((k) => !hasLiteral(k));
-const missingCtx = lexerContextual.filter((k) => !hasLiteral(k));
-const missingOps = lexerOps.filter((op) => !hasLiteral(op));
-
-assert.deepEqual(missingKw, [], `Reserved keywords missing from grammar.js: ${missingKw.join(", ")}`);
-assert.deepEqual(missingCtx, [], `Contextual keywords missing from grammar.js: ${missingCtx.join(", ")}`);
-assert.deepEqual(missingOps, [], `Operators missing from grammar.js: ${missingOps.join(", ")}`);
-
-console.log(
-  `PASS: tree-sitter grammar.js sync check (${lexerKeywords.length} reserved keywords, ${lexerContextual.length} contextual keywords, ${lexerOps.length} operators)`
-);
+const missing = theirs.filter((text) => !ours.includes(text));
+const old = ours.filter((text) => !theirs.includes(text));
+assert.deepEqual(missing, [], `Tulia has these, and grammar.js does not: ${missing.join("  ")}`);
+assert.deepEqual(old, [], `grammar.js has these, and Tulia does not (any more): ${old.join("  ")}`);
+console.log(`ok: ${words.length} words and ${symbols.length} symbols are those of Tulia`);

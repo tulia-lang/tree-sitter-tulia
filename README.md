@@ -11,10 +11,16 @@
   - Delimiter-balanced `f"..."` format strings with `{expr:spec}` interpolation and nested f-strings
 - Standard editor queries in `queries/` (`highlights.scm`, `folds.scm`, `indents.scm`, `locals.scm`) compatible with Neovim, Helix, Zed, and GitHub Linguist
 
+## Version
+
+The first two numbers of a version are those of the Tulia that it is for. The file `TULIA_VERSION` names the exact state that the checks use.
+
 ## Development
 
 ```bash
-tree-sitter generate
-tree-sitter test
-node test/sync-check.mjs --tulia-dir <path-to-tulia>
+mise install
+mise run test   # the tests of the grammar and the colours
+mise run ci     # everything that GitHub runs
 ```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains where things are and how to add a test.

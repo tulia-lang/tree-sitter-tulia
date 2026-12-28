@@ -1,0 +1,325 @@
+=============================================
+Function with default and variadic parameters
+=============================================
+
+fun join(a: i64, move b: String, sep: str = ", ", ...rest: str) -> String {
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (parameter_list
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier))))
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier))))
+      (default_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))
+        default: (string_literal))
+      (variadic_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))
+    return_type: (type_reference
+      (qualified_type
+        (identifier)))
+    body: (block)))
+
+=========================================
+Only default and only variadic parameters
+=========================================
+
+fun a(x: i64 = 1, y: i64 = 2) {}
+fun b(...move xs: i64,) {}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (parameter_list
+      (default_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))
+        default: (integer_literal))
+      (default_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))
+        default: (integer_literal)))
+    body: (block))
+  (function_declaration
+    name: (identifier)
+    (parameter_list
+      (variadic_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))
+    body: (block)))
+
+==========================
+Method outside of its type
+==========================
+
+fun Square.scale(self: *Self, by: i64) -> i64 { return by; }
+fun Pair![A].first![B](self: *mut Self) {}
+
+---
+
+(source_file
+  (function_declaration
+    receiver_type: (identifier)
+    name: (method_name
+      (identifier))
+    (method_parameters
+      (receiver)
+      (parameter_list
+        (required_parameter
+          name: (identifier)
+          type: (type_reference
+            (qualified_type
+              (identifier))))))
+    return_type: (type_reference
+      (qualified_type
+        (identifier)))
+    body: (block
+      (return_statement
+        (identifier))))
+  (function_declaration
+    receiver_type: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    name: (method_name
+      (identifier))
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    (method_parameters
+      (receiver))
+    body: (block)))
+
+==========================================
+Methods named wait, and receivers by value
+==========================================
+
+struct Job {
+    fun wait(self: Self) {}
+    fun take(self: move Self, by: i64) {}
+}
+
+---
+
+(source_file
+  (struct_declaration
+    name: (identifier)
+    (struct_member
+      (method_member
+        (method_declaration
+          name: (method_name)
+          (method_parameters
+            (receiver))
+          body: (block))))
+    (struct_member
+      (method_member
+        (method_declaration
+          name: (method_name
+            (identifier))
+          (method_parameters
+            (receiver)
+            (parameter_list
+              (required_parameter
+                name: (identifier)
+                type: (type_reference
+                  (qualified_type
+                    (identifier))))))
+          body: (block))))))
+
+==================
+Functions of C
+==================
+
+extern "C" fun close(fd: i32);
+pub extern "C" fun printf(format: *u8, ...) -> i32;
+
+---
+
+(source_file
+  (extern_function_declaration
+    abi: (string_literal)
+    name: (identifier)
+    (extern_parameter_list
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier))))))
+  (extern_function_declaration
+    abi: (string_literal)
+    name: (identifier)
+    (extern_parameter_list
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (pointer_type
+            (type_reference
+              (qualified_type
+                (identifier)))))))
+    return_type: (type_reference
+      (qualified_type
+        (identifier)))))
+
+===================
+Intrinsic functions
+===================
+
+@[intrinsic("size_of")]
+pub fun size_of![T]() -> usize;
+
+---
+
+(source_file
+  (intrinsic_function_declaration
+    (directive
+      name: (identifier)
+      (string_literal))
+    name: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    return_type: (type_reference
+      (qualified_type
+        (identifier)))))
+
+===============================
+Operators outside of their type
+===============================
+
+op Money.+(self: *Self, other: *Money) -> Money {}
+op Grid![T].[..]mut(self: *mut Self, r: Range) -> []mut T {}
+
+---
+
+(source_file
+  (top_operator_declaration
+    type: (identifier)
+    operator: (operator_symbol)
+    (method_parameters
+      (receiver)
+      (parameter_list
+        (required_parameter
+          name: (identifier)
+          type: (type_reference
+            (pointer_type
+              (type_reference
+                (qualified_type
+                  (identifier))))))))
+    return_type: (type_reference
+      (qualified_type
+        (identifier)))
+    body: (block))
+  (top_operator_declaration
+    type: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    operator: (operator_symbol)
+    (method_parameters
+      (receiver)
+      (parameter_list
+        (required_parameter
+          name: (identifier)
+          type: (type_reference
+            (qualified_type
+              (identifier))))))
+    return_type: (type_reference
+      (slice_type
+        (type_reference
+          (qualified_type
+            (identifier)))))
+    body: (block)))
+
+===========================
+Closures and their captures
+===========================
+
+fun main() {
+    const f = fun[x, p.&, q.&mut, move s, self](n: i64) -> i64 { return n; };
+    const g = fun() {};
+    fun local[x](n: i64) -> i64 { return n; }
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    body: (block
+      (var_declaration
+        name: (identifier)
+        value: (closure_expression
+          (capture_list
+            (capture_item
+              (capture_name
+                (identifier)))
+            (capture_item
+              (capture_name
+                (identifier)))
+            (capture_item
+              (capture_name
+                (identifier)))
+            (capture_item
+              (capture_name
+                (identifier)))
+            (capture_item
+              (capture_name)))
+          (no_default_parameter_list
+            (required_parameter
+              name: (identifier)
+              type: (type_reference
+                (qualified_type
+                  (identifier)))))
+          return_type: (type_reference
+            (qualified_type
+              (identifier)))
+          body: (block
+            (return_statement
+              (identifier)))))
+      (var_declaration
+        name: (identifier)
+        value: (closure_expression
+          body: (block)))
+      (local_function_declaration
+        name: (identifier)
+        (capture_list
+          (capture_item
+            (capture_name
+              (identifier))))
+        (no_default_parameter_list
+          (required_parameter
+            name: (identifier)
+            type: (type_reference
+              (qualified_type
+                (identifier)))))
+        return_type: (type_reference
+          (qualified_type
+            (identifier)))
+        body: (block
+          (return_statement
+            (identifier)))))))

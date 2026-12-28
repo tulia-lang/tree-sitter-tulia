@@ -1,0 +1,43 @@
+fun main() {
+    const text = "say \"hi\"";
+    //           ^ string
+    const raw = r#"a "quoted" word"#;
+    //          ^ string
+    const bytes = b"\x00";
+    //            ^ string.special
+    const letter = 'a';
+    //             ^ character
+    const yes = true;
+    //          ^ boolean
+    const pi = 3.14;
+    //         ^ number.float
+    const line = f"a {text:>8} b";
+    //           ^ string
+    //             ^ string
+    //               ^ punctuation.special
+    //                    ^ string.special
+    //                       ^ punctuation.special
+    //                         ^ string
+    println(line);
+    // <- function.builtin
+    helper(raw);
+    // <- function.call
+    list.push(1);
+    //   ^ function.method.call
+    const size = size_of![Point]();
+    //           ^ function.builtin
+    const found = Some(p.x);
+    //            ^ constant.builtin
+    //                   ^ variable.member
+    const point = Point.{ x: 1 };
+    //            ^ type
+    //                 ^ punctuation.bracket
+    //                    ^ variable.member
+    const same = not a and b == c;
+    //           ^ keyword.operator
+    //                 ^ keyword.operator
+    //                       ^ operator
+    const part = work@(region: r)(1);
+    //               ^ punctuation.special
+    //                 ^ keyword
+}

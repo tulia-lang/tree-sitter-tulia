@@ -53,3 +53,277 @@ fun strings() {
               (fstring_end))
             (fstring_expr_end))
           (fstring_end))))))
+
+====================================================
+Raw strings end at as many hashes as they began with
+====================================================
+
+const A = r"\";
+const B = r#"a "quoted" word"#;
+const C = r##"one "# is not enough"##;
+const D = r"two
+lines";
+const E = raw + r;
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (raw_string_literal))
+  (const_declaration
+    name: (identifier)
+    value: (raw_string_literal))
+  (const_declaration
+    name: (identifier)
+    value: (raw_string_literal))
+  (const_declaration
+    name: (identifier)
+    value: (raw_string_literal))
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      (identifier)
+      (identifier))))
+
+=======================
+Text of a format string
+=======================
+
+const A = f"";
+const B = f"{{}}";
+const C = f"a \"b\" {{x}} c";
+const D = f"// {a} /* {b} */";
+const E = f + f1;
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (fstring_end)))
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (fstring_text)
+      (fstring_end)))
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (fstring_text)
+      (fstring_end)))
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (fstring_text)
+      (format_interpolation
+        (fstring_expr_start)
+        (identifier)
+        (fstring_expr_end))
+      (fstring_text)
+      (format_interpolation
+        (fstring_expr_start)
+        (identifier)
+        (fstring_expr_end))
+      (fstring_text)
+      (fstring_end)))
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      (identifier)
+      (identifier))))
+
+=====================
+Format specifications
+=====================
+
+const A = f"{x:>8.2f}|{y:}|{z : 04x}";
+const B = f"{x:*^10}";
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (format_interpolation
+        (fstring_expr_start)
+        (identifier)
+        (fstring_format_spec)
+        (fstring_expr_end))
+      (fstring_text)
+      (format_interpolation
+        (fstring_expr_start)
+        (identifier)
+        (fstring_format_spec)
+        (fstring_expr_end))
+      (fstring_text)
+      (format_interpolation
+        (fstring_expr_start)
+        (identifier)
+        (fstring_format_spec)
+        (fstring_expr_end))
+      (fstring_end)))
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (format_interpolation
+        (fstring_expr_start)
+        (identifier)
+        (fstring_format_spec)
+        (fstring_expr_end))
+      (fstring_end))))
+
+============================================
+Braces and quotes inside of an interpolation
+============================================
+
+const A = f"{Point.{ x: 1 }.x}";
+const B = f"{map["key"]}";
+const C = f"{if a { yield f"{b:x}"; } else { yield "}"; }}";
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (format_interpolation
+        (fstring_expr_start)
+        (postfix_expression
+          (field_expression
+            value: (postfix_expression
+              (struct_literal_expression
+                type: (identifier)
+                (struct_literal_suffix
+                  (field_initializer
+                    name: (identifier)
+                    value: (integer_literal)))))
+            field: (identifier)))
+        (fstring_expr_end))
+      (fstring_end)))
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (format_interpolation
+        (fstring_expr_start)
+        (postfix_expression
+          (index_expression
+            (identifier)
+            (string_literal)))
+        (fstring_expr_end))
+      (fstring_end)))
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (format_interpolation
+        (fstring_expr_start)
+        (if_expression
+          condition: (if_branch_condition
+            (identifier))
+          consequence: (block
+            (yield_statement
+              (format_string
+                (fstring_start)
+                (format_interpolation
+                  (fstring_expr_start)
+                  (identifier)
+                  (fstring_format_spec)
+                  (fstring_expr_end))
+                (fstring_end))))
+          alternative: (block
+            (yield_statement
+              (string_literal))))
+        (fstring_expr_end))
+      (fstring_end))))
+
+====================================
+A comment inside of an interpolation
+====================================
+
+const A = f"{ /* one } */ x }";
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (format_string
+      (fstring_start)
+      (format_interpolation
+        (fstring_expr_start)
+        (block_comment)
+        (identifier)
+        (fstring_expr_end))
+      (fstring_end))))
+
+==================
+Block comments
+==================
+
+/**/
+/***/
+/* a /* b /* c */ */ */
+/** doc /* inner */ **/
+/*** not doc ***/
+/* * / ** // */
+const A = 1 /* between */ + 2;
+
+---
+
+(source_file
+  (block_comment)
+  (block_comment)
+  (block_comment)
+  (doc_block_comment)
+  (block_comment)
+  (block_comment)
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      (integer_literal)
+      (block_comment)
+      (integer_literal))))
+
+==================
+Line comments
+==================
+
+// a
+//
+/// doc
+///
+//// not doc
+///// not doc
+const A = 1; // after
+const B = 4 / 2; // /* not open
+
+---
+
+(source_file
+  (line_comment)
+  (line_comment)
+  (doc_line_comment)
+  (doc_line_comment)
+  (line_comment)
+  (line_comment)
+  (const_declaration
+    name: (identifier)
+    value: (integer_literal))
+  (line_comment)
+  (const_declaration
+    name: (identifier)
+    value: (binary_expression
+      (integer_literal)
+      (integer_literal)))
+  (line_comment))

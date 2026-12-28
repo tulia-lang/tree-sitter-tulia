@@ -1040,9 +1040,12 @@ module.exports = grammar({
         )
       ),
 
-    doc_line_comment: ($) => token(prec(2, /\/\/\/(?:[^/\r\n][^\r\n]*)?/)),
+    // Three slashes begin a doc comment, but four or more an ordinary one. No text fits both
+    // rules, because a precedence would cut `//// text` after its third slash.
+    doc_line_comment: ($) => token(/\/\/\/(?:[^/\r\n][^\r\n]*)?/),
 
-    line_comment: ($) => token(prec(1, /\/\/[^\r\n]*/)),
+    line_comment: ($) =>
+      token(choice(/\/\/(?:[^/\r\n][^\r\n]*)?/, /\/\/\/\/[^\r\n]*/)),
 
     identifier: ($) =>
       choice(

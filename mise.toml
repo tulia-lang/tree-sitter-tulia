@@ -1,0 +1,59 @@
+# The programs that the checks need, each in one version, and the checks themselves.
+# `mise install` fetches the first, and `mise run ci` runs all of the second.
+
+[tools]
+tree-sitter = "0.27.3" # generates src/, so another version changes it
+node = "26"
+actionlint = "1.7.12"
+shellcheck = "0.12.0"
+"npm:markdownlint-cli2" = "0.25.0"
+
+[tasks.generate]
+description = "Generate src/ from grammar.js"
+run = "tree-sitter generate"
+
+[tasks.test]
+description = "Run the tests in test/corpus and test/highlight"
+run = "tree-sitter test"
+
+[tasks."check:files"]
+description = "Look for mistakes in scripts, workflows and Markdown"
+run = ["shellcheck scripts/*.sh", "actionlint", "markdownlint-cli2 '*.md'"]
+
+[tasks."check:grammar"]
+description = "Check that src/ is up to date, and run the tests"
+run = [
+  "scripts/check-generated.sh",
+  "tree-sitter test",
+  "node test/node-coverage.mjs",
+  "node test/versions.mjs",
+]
+
+[tasks."check:tulia"]
+description = "Compare the words with those of Tulia, and parse all its programs"
+run = '''
+set -e
+TULIA_REPO="$(scripts/get-tulia.sh)"
+export TULIA_REPO
+node test/sync-check.mjs
+node test/parse-tulia.mjs
+'''
+
+[tasks.fuzz]
+description = "Look for mistakes in src/scanner.c: mise run fuzz 300"
+usage = 'arg "[seconds]" help="how long to try arbitrary text" default="60"'
+run = '''
+set -e
+TULIA_REPO="$(scripts/get-tulia.sh)"
+export TULIA_REPO
+scripts/fuzz.sh "${usage_seconds?}"
+'''
+
+[tasks.ci]
+description = "Run everything that GitHub runs, except on other systems"
+run = [
+  { task = "check:files" },
+  { task = "check:grammar" },
+  { task = "check:tulia" },
+  { task = "fuzz" },
+]

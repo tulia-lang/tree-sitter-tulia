@@ -1,0 +1,209 @@
+=====================
+Integers in each base
+=====================
+
+const A = 1_000;
+const B = 0b10_10;
+const C = 0o17;
+const D = 0xFF_aa;
+const E = 0z1Az;
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (integer_literal))
+  (const_declaration
+    name: (identifier)
+    value: (integer_literal))
+  (const_declaration
+    name: (identifier)
+    value: (integer_literal))
+  (const_declaration
+    name: (identifier)
+    value: (integer_literal))
+  (const_declaration
+    name: (identifier)
+    value: (integer_literal)))
+
+===============================
+Floats beside ranges and fields
+===============================
+
+const A = 1.5e-3;
+const B = 2E10;
+const C = v[1..2];
+const D = t.0.1.2;
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (float_literal))
+  (const_declaration
+    name: (identifier)
+    value: (float_literal))
+  (const_declaration
+    name: (identifier)
+    value: (postfix_expression
+      (slice_expression
+        (identifier)
+        (integer_literal)
+        (integer_literal))))
+  (const_declaration
+    name: (identifier)
+    value: (postfix_expression
+      (field_expression
+        value: (postfix_expression
+          (field_expression
+            value: (identifier)
+            field: (float_literal)))
+        field: (integer_literal)))))
+
+==================
+Characters
+==================
+
+const A = 'a';
+const B = '\'';
+const C = '\u{1F600}';
+const D = '"';
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (char_literal))
+  (const_declaration
+    name: (identifier)
+    value: (char_literal))
+  (const_declaration
+    name: (identifier)
+    value: (char_literal))
+  (const_declaration
+    name: (identifier)
+    value: (char_literal)))
+
+==================
+Text with escapes
+==================
+
+const A = "";
+const B = "say \"hi\" // no comment /* here */";
+const C = b"\x00\n";
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (string_literal))
+  (const_declaration
+    name: (identifier)
+    value: (string_literal))
+  (const_declaration
+    name: (identifier)
+    value: (byte_string_literal)))
+
+==================
+Booleans and Self
+==================
+
+const A = true;
+const B = false;
+const C = Self.new(self);
+
+---
+
+(source_file
+  (const_declaration
+    name: (identifier)
+    value: (boolean_literal))
+  (const_declaration
+    name: (identifier)
+    value: (boolean_literal))
+  (const_declaration
+    name: (identifier)
+    value: (postfix_expression
+      (call_expression
+        function: (postfix_expression
+          (field_expression
+            field: (identifier)))
+        (argument_list
+          (argument))))))
+
+===========================================================
+Words with a meaning in some places are names in all others
+===========================================================
+
+fun after(select: i64, cap: i64, from: i64, by: i64) {
+    const extern = hash + borrow + deref + deref_mut + iter + iter_move + intrinsic;
+    const größe = select;
+    after = 1;
+    select(by);
+    r = f;
+}
+
+---
+
+(source_file
+  (function_declaration
+    name: (identifier)
+    (parameter_list
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier))))
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier))))
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier))))
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))
+    body: (block
+      (var_declaration
+        name: (identifier)
+        value: (binary_expression
+          (binary_expression
+            (binary_expression
+              (binary_expression
+                (binary_expression
+                  (binary_expression
+                    (identifier)
+                    (identifier))
+                  (identifier))
+                (identifier))
+              (identifier))
+            (identifier))
+          (identifier)))
+      (var_declaration
+        name: (identifier)
+        value: (identifier))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (integer_literal))
+      (expression_statement
+        (postfix_expression
+          (call_expression
+            function: (identifier)
+            (argument_list
+              (argument
+                (identifier))))))
+      (assign_statement
+        left: (identifier)
+        operator: (assign_operator)
+        right: (identifier)))))

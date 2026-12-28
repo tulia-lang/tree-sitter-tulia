@@ -1,0 +1,42 @@
+fun main() {
+    :outer for i <- (0..10).by(2) { continue :outer; }
+    //^ label
+    //     ^ keyword.control
+    //           ^ operator
+    //                ^ operator
+    //                      ^ keyword.control
+    //                              ^ keyword.control
+    //                                        ^ label
+    if const Some(x) = y { yield x; } else { return; }
+    // <- keyword.control
+    // ^ keyword
+    //                     ^ keyword.control
+    //                                ^ keyword.control
+    match value { Shape.Circle(r) => r, _ => 0 }
+    // <- keyword.control
+    //                            ^ operator
+    //                                  ^ variable.builtin
+    region r(cap: 64) {}
+    // <- keyword.coroutine
+    //       ^ keyword
+    const t = cor work();
+    //        ^ keyword.coroutine
+    const done = wait t;
+    //           ^ keyword.coroutine
+    const later = t.wait();
+    //              ^ keyword.coroutine
+    channel <- 1;
+    //      ^ operator
+    select {
+    // <- keyword.control
+        const v <- channel { use(move v); }
+        //                       ^ keyword.coroutine
+        after 100 { return; }
+        // <- keyword.control
+    }
+    // Outside of their places these are ordinary names
+    const select = after + by;
+    //    ^ variable
+    //             ^ variable
+    //                     ^ variable
+}

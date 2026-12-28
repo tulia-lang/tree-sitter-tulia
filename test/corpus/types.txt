@@ -1,0 +1,348 @@
+============================
+Pointers, slices, and arrays
+============================
+
+type A = *i64;
+type B = *mut **i64;
+type C = []u8;
+type D = []mut u8;
+type E = [4]u8;
+type F = [N * 2][3]f64;
+
+---
+
+(source_file
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (pointer_type
+        (type_reference
+          (qualified_type
+            (identifier))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (pointer_type
+        (type_reference
+          (pointer_type
+            (type_reference
+              (qualified_type
+                (identifier))))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (slice_type
+        (type_reference
+          (qualified_type
+            (identifier))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (slice_type
+        (type_reference
+          (qualified_type
+            (identifier))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (array_type
+        length: (integer_literal)
+        element: (type_reference
+          (qualified_type
+            (identifier))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (array_type
+        length: (binary_expression
+          (identifier)
+          (integer_literal))
+        element: (type_reference
+          (array_type
+            length: (integer_literal)
+            element: (type_reference
+              (qualified_type
+                (identifier)))))))))
+
+=============================
+Tuples and functions as types
+=============================
+
+type A = ();
+type B = (i64, str,);
+type C = fun(i64, *str) -> bool;
+type D = @[coroutines(any)] fun();
+
+---
+
+(source_file
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (tuple_type)))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (tuple_type
+        (type_reference
+          (qualified_type
+            (identifier)))
+        (type_reference
+          (qualified_type
+            (identifier))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (function_type
+        (type_reference
+          (qualified_type
+            (identifier)))
+        (type_reference
+          (pointer_type
+            (type_reference
+              (qualified_type
+                (identifier)))))
+        (type_reference
+          (qualified_type
+            (identifier))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (function_type
+        (directive
+          name: (identifier)
+          (identifier))))))
+
+============================
+Generic arguments and bounds
+============================
+
+type A = Map![str, Vec![i64]];
+type B = std.simd.Simd![f32, 8];
+fun max![T: Ord + Copy, U](a: T) -> Self {}
+
+---
+
+(source_file
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (qualified_type
+        (identifier)
+        (generic_arguments
+          (generic_argument
+            (type_reference
+              (qualified_type
+                (identifier))))
+          (generic_argument
+            (type_reference
+              (qualified_type
+                (identifier)
+                (generic_arguments
+                  (generic_argument
+                    (type_reference
+                      (qualified_type
+                        (identifier))))))))))))
+  (type_alias
+    name: (identifier)
+    type: (type_reference
+      (qualified_type
+        (identifier)
+        (identifier)
+        (identifier)
+        (generic_arguments
+          (generic_argument
+            (type_reference
+              (qualified_type
+                (identifier))))
+          (generic_argument
+            (integer_literal))))))
+  (function_declaration
+    name: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)
+        (type_reference
+          (qualified_type
+            (identifier)))
+        (type_reference
+          (qualified_type
+            (identifier))))
+      (generic_parameter
+        name: (identifier)))
+    (parameter_list
+      (required_parameter
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))
+    return_type: (type_reference
+      (qualified_type))
+    body: (block)))
+
+============================
+Enum with values and methods
+============================
+
+enum Shape![T] {
+    Empty,
+    Circle(f64),
+    Rect(T, T),
+    Unit(),
+
+    fun area(self: *Self) -> f64 { return 0.0; }
+}
+
+---
+
+(source_file
+  (enum_declaration
+    name: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    (enum_variant
+      name: (identifier))
+    (enum_variant
+      name: (identifier)
+      (type_reference
+        (qualified_type
+          (identifier))))
+    (enum_variant
+      name: (identifier)
+      (type_reference
+        (qualified_type
+          (identifier)))
+      (type_reference
+        (qualified_type
+          (identifier))))
+    (enum_variant
+      name: (identifier))
+    (method_member
+      (method_declaration
+        name: (method_name
+          (identifier))
+        (method_parameters
+          (receiver))
+        return_type: (type_reference
+          (qualified_type
+            (identifier)))
+        body: (block
+          (return_statement
+            (float_literal)))))))
+
+=============================
+Packed struct with directives
+=============================
+
+@[repr("C")]
+packed struct Header {
+    @[hidden] pub tag: u8;
+    len: u32;
+}
+
+---
+
+(source_file
+  (directive
+    name: (identifier)
+    (string_literal))
+  (struct_declaration
+    name: (identifier)
+    (struct_member
+      (field_declaration
+        (directive
+          name: (identifier))
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))
+    (struct_member
+      (field_declaration
+        name: (identifier)
+        type: (type_reference
+          (qualified_type
+            (identifier)))))))
+
+=========================
+Interface with parameters
+=========================
+
+interface Writer {
+    fun write(self: *mut Self, bytes: []u8, ...more: []u8) -> usize;
+    fun wait();
+}
+
+---
+
+(source_file
+  (interface_declaration
+    name: (identifier)
+    (interface_method
+      name: (method_name
+        (identifier))
+      (interface_parameters
+        (receiver)
+        (interface_parameter_list
+          (required_parameter
+            name: (identifier)
+            type: (type_reference
+              (slice_type
+                (type_reference
+                  (qualified_type
+                    (identifier))))))
+          (variadic_parameter
+            name: (identifier)
+            type: (type_reference
+              (slice_type
+                (type_reference
+                  (qualified_type
+                    (identifier))))))))
+      return_type: (type_reference
+        (qualified_type
+          (identifier))))
+    (interface_method
+      name: (method_name))))
+
+=============================================
+Interface with its module, for a generic type
+=============================================
+
+fits io.Reader for Buffer![T] {
+    @[inline]
+    fun read(self: *mut Self, into: []mut u8) -> usize { return 0; }
+}
+
+---
+
+(source_file
+  (fits_declaration
+    interface: (type_reference
+      (qualified_type
+        (identifier)
+        (identifier)))
+    type: (identifier)
+    (generic_parameters
+      (generic_parameter
+        name: (identifier)))
+    (directive
+      name: (identifier))
+    (method_declaration
+      name: (method_name
+        (identifier))
+      (method_parameters
+        (receiver)
+        (parameter_list
+          (required_parameter
+            name: (identifier)
+            type: (type_reference
+              (slice_type
+                (type_reference
+                  (qualified_type
+                    (identifier))))))))
+      return_type: (type_reference
+        (qualified_type
+          (identifier)))
+      body: (block
+        (return_statement
+          (integer_literal))))))
