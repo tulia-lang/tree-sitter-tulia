@@ -168,8 +168,12 @@ module.exports = grammar({
     generic_parameter: ($) =>
       seq(
         field('name', $.identifier),
-        optional(seq(':', $.type_reference, repeat(seq('+', $.type_reference))))
+        optional($._bounds)
       ),
+
+    // What a type has to fit: the `: A + B` of a type parameter or an interface
+    _bounds: ($) =>
+      seq(':', alias($._type_atom, $.type_reference), repeat(seq('+', alias($._type_atom, $.type_reference)))),
 
     function_declaration: ($) =>
       choice(
@@ -383,6 +387,7 @@ module.exports = grammar({
         'interface',
         field('name', $.identifier),
         optional($.generic_parameters),
+        optional($._bounds),
         '{',
         repeat($.interface_method),
         '}'
@@ -436,7 +441,14 @@ module.exports = grammar({
     // Types
     // =========================================================================
 
-    type_reference: ($) =>
+    type_reference: ($) => choice($._type_atom, $.combined_type),
+
+    // `A + B`. Where a type is part of a larger one or stands behind `as` and `fits`, the sum needs
+    // parentheses. Tulia also wants them around `fun(A) -> B` in front of a `+`; here it parses.
+    combined_type: ($) =>
+      seq(alias($._type_atom, $.type_reference), repeat1(seq('+', alias($._type_atom, $.type_reference)))),
+
+    _type_atom: ($) =>
       choice(
         $.pointer_type,
         $.slice_type,
@@ -447,12 +459,12 @@ module.exports = grammar({
       ),
 
     pointer_type: ($) =>
-      seq(choice('*', '**'), optional('mut'), $.type_reference),
+      seq(choice('*', '**'), optional('mut'), alias($._type_atom, $.type_reference)),
 
-    slice_type: ($) => seq('[', ']', optional('mut'), $.type_reference),
+    slice_type: ($) => seq('[', ']', optional('mut'), alias($._type_atom, $.type_reference)),
 
     array_type: ($) =>
-      seq('[', field('length', $._expression), ']', field('element', $.type_reference)),
+      seq('[', field('length', $._expression), ']', field('element', alias($._type_atom, $.type_reference))),
 
     tuple_type: ($) => seq('(', commaSep($.type_reference), ')'),
 
@@ -463,7 +475,7 @@ module.exports = grammar({
         '(',
         commaSep($.type_reference),
         ')',
-        optional(seq('->', $.type_reference))
+        optional(seq('->', alias($._type_atom, $.type_reference)))
       ),
 
     qualified_type: ($) =>
@@ -712,10 +724,10 @@ module.exports = grammar({
       ),
 
     fits_expression: ($) =>
-      prec.left(PREC.CMP, seq($._expression, 'fits', $.type_reference)),
+      prec.left(PREC.CMP, seq($._expression, 'fits', alias($._type_atom, $.type_reference))),
 
     cast_expression: ($) =>
-      prec.left(PREC.CAST, seq($._expression, 'as', $.type_reference)),
+      prec.left(PREC.CAST, seq($._expression, 'as', alias($._type_atom, $.type_reference))),
 
     unary_expression: ($) =>
       prec.right(

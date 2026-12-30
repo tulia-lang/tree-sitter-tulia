@@ -346,3 +346,93 @@ fits io.Reader for Buffer![T] {
       body: (block
         (return_statement
           (integer_literal))))))
+
+==================
+Sums of interfaces
+==================
+
+interface Job![T]: Send + Show {}
+
+type Both = Owned![A + B];
+
+type Task = (fun(A) -> B) + Send;
+
+fun f(x: *(A + B)) -> i64 {
+    return x as i64 + 1;
+}
+
+---
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (generic_parameters
+      (generic_parameter
+        (identifier)))
+    (type_reference
+      (qualified_type
+        (identifier)))
+    (type_reference
+      (qualified_type
+        (identifier))))
+  (type_alias
+    (identifier)
+    (type_reference
+      (qualified_type
+        (identifier)
+        (generic_arguments
+          (generic_argument
+            (type_reference
+              (combined_type
+                (type_reference
+                  (qualified_type
+                    (identifier)))
+                (type_reference
+                  (qualified_type
+                    (identifier))))))))))
+  (type_alias
+    (identifier)
+    (type_reference
+      (combined_type
+        (type_reference
+          (tuple_type
+            (type_reference
+              (function_type
+                (type_reference
+                  (qualified_type
+                    (identifier)))
+                (type_reference
+                  (qualified_type
+                    (identifier)))))))
+        (type_reference
+          (qualified_type
+            (identifier))))))
+  (function_declaration
+    (identifier)
+    (parameter_list
+      (required_parameter
+        (identifier)
+        (type_reference
+          (pointer_type
+            (type_reference
+              (tuple_type
+                (type_reference
+                  (combined_type
+                    (type_reference
+                      (qualified_type
+                        (identifier)))
+                    (type_reference
+                      (qualified_type
+                        (identifier)))))))))))
+    (type_reference
+      (qualified_type
+        (identifier)))
+    (block
+      (return_statement
+        (binary_expression
+          (cast_expression
+            (identifier)
+            (type_reference
+              (qualified_type
+                (identifier))))
+          (integer_literal))))))
