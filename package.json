@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-tulia",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tree-sitter grammar for the Tulia programming language",
   "keywords": [
     "incremental",
